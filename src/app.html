@@ -2391,7 +2391,11 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
       Object.keys(bal).forEach(id => { bal[id] += accDelta(r, id); });
       if (cardId) debt[cardId] = (debt[cardId] || 0) + (r.kind === "cardpay" ? -a : a);
       const after = cardId ? debt[cardId] : bal[accId];
-      steps[r.id] = { name: cardId ? `${cardById(cardId)?.name || "Taksit kartı"} borcu` : accName(accId), before, after, cur: cardId ? null : accCur(accId) };
+      // Taksit kartında limit varsa qalıq (limit − borc) göstərilir, yoxdursa borc
+      const lim = cardId ? (cardById(cardId)?.limit || 0) : 0;
+      steps[r.id] = cardId && lim > 0
+        ? { name: `${cardById(cardId)?.name || "Taksit kartı"} qalığı`, before: lim - before, after: lim - after, cur: null }
+        : { name: cardId ? `${cardById(cardId)?.name || "Taksit kartı"} borcu` : accName(accId), before, after, cur: cardId ? null : accCur(accId) };
     }
     return balSteps = steps;
   }
