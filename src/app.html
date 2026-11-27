@@ -1592,7 +1592,8 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
         const fxPart = (x, diff) => cur ? { cur, openingAzn: rr((x?.cur === cur ? x.openingAzn || 0 : 0) + diff * lastRate(cur)), ...(isCash ? { cash: true } : {}) } : {};
         if (b) state.bankCards = state.bankCards.map(x => {
           if (x.id !== b.id) return x;
-          const base = x.cur === cur ? (x.opening || 0) : 0, now = x.cur === cur ? curBal : 0;
+          const same = (x.cur || null) === cur; // manat kartında cur yoxdur (undefined), null ilə eyni sayılmalıdır
+          const base = same ? (x.opening || 0) : 0, now = same ? curBal : 0;
           const { cur: _c, openingAzn: _o, ...rest } = x;
           return { ...rest, name: clean, opening: rr(base + (want - now)), ...fxPart(x, want - now) };
         });
