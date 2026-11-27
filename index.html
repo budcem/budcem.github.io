@@ -642,6 +642,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
   // Bütün istifadəçilərə bir dəfəlik yenilik bildirişi (Xülasənin yuxarısında). Yeni xəbər üçün id-ni dəyişin.
   const NEWS = { id: "currency-acc-2026-11-12", title: "Valyuta balansı", text: "İndi dollar və avro balansınızı ayrıca izləyə bilərsiniz: Nağd düyməsinə basıb dollar və ya avro nağdı əlavə edin, Bank kartları bölməsində isə valyutası $ və ya € olan kart açın. Köçürmə ilə manatdan dollara və avroya keçirmək olar. Xülasədə Bank kartları və Taksit kartları düymələrinə basaraq bir neçə kart əlavə edə bilərsiniz." };
   const NEWS_KEY = "budcem.newsSeen";
+  const BALFIX_KEY = "budcem.balfixSeen";
   function newsCard() {
     if (!store.cloud || !store.user) return "";
     try { if (localStorage.getItem(NEWS_KEY) === NEWS.id) return ""; } catch (e) { return ""; }
@@ -2600,6 +2601,12 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
     let newsSeen = true;
     try { newsSeen = localStorage.getItem(NEWS_KEY) === NEWS.id; } catch (e) {}
     if (store.cloud && store.user && !newsSeen) out.push({ key: `news:${NEWS.id}`, kind: "news", title: NEWS.title, text: NEWS.text });
+    // 12–27 noyabr xətası: manat bank kartında ad/balans saxlananda balans səhv yazılırdı. Yalnız kartına toxunulmuş ola biləcək
+    // istifadəçilərə (başlanğıc balans yazılıb, ad dəyişib və ya əlavə kart var) bir dəfə göstərilir.
+    let balfixSeen = true;
+    try { balfixSeen = localStorage.getItem(BALFIX_KEY) === "1"; } catch (e) {}
+    const touched = state.bankCards.some(b => !b.cur && !b.cash && ((b.opening || 0) !== 0 || b.id !== "bank" || b.name !== "Bank kartı"));
+    if (!balfixSeen && touched) out.push({ key: "balfix-2026-11-27", kind: "balfix", title: "Bank kartı balansını yoxlayın", text: "12–27 noyabr arasında bank kartının adını və ya balansını dəyişəndə balans səhv hesablana bilərdi. Xəta düzəldilib. Kartınızın balansı bankdakı ilə üst-üstə düşmürsə, Bank kartları → kart → \"Mövcud balans\" sahəsinə düzgün məbləği yazın. Üzr istəyirik." });
     limitAlerts().forEach(a => out.push({
       key: `lim:${monthKey(state.month)}:${a.name}:${a.v > a.p ? "over" : "near"}`, kind: "plan",
       title: a.v > a.p ? `${a.name}: limit aşılıb` : `${a.name}: limitin ${Math.round(a.v / a.p * 100)}%-i xərclənib`,
@@ -2623,7 +2630,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
   function drawNotes(seenBefore) {
     const root = $("#noteRoot"); if (!root) return;
     noteList = notes();
-    const ic = { pay: "₼", fb: "✉︎", news: "★", plan: "!", backup: "⤓" };
+    const ic = { pay: "₼", fb: "✉︎", news: "★", plan: "!", backup: "⤓", balfix: "!" };
     root.innerHTML = `<div class="nt-back" data-ntclose></div>
       <div class="nt-pop" role="dialog" aria-label="Bildirişlər">
         <div class="nt-head"><b>Bildirişlər</b><button class="link" data-ntrem>Ödənişlər ›</button></div>
@@ -2658,6 +2665,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
     if (x.kind === "pay") openRemindersSheet();
     else if (x.kind === "fb") openFeedback();
     else if (x.kind === "news") seeNews();
+    else if (x.kind === "balfix") { try { localStorage.setItem(BALFIX_KEY, "1"); } catch (e) {} openBankSheet(); }
     else if (x.kind === "plan") { state.tab = "plan"; render(); window.scrollTo({ top: 0 }); }
     else if (x.kind === "backup") { const el = document.createElement("button"); el.setAttribute("data-backup", ""); settingsAction(el); }
   }

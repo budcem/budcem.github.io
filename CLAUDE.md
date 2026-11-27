@@ -61,3 +61,8 @@ Dəyişiklikdən sonra Playwright ilə iPhone ölçüsündə (390px) açıb əsa
 ## Sürətli açılış (2026-11-17)
 - Canlı məlumat gələndə son vəziyyət telefonda eyni açarla şifrəli saxlanır (`budcem.snap`, `budcem.snapUid`; `saveSnap`). Növbəti açılışda Firebase gözlənilmədən dərhal göstərilir (`loadSnap`), canlı məlumat gələndə yenilənir. Bu müddətdə edilən yazılar baza qoşulana qədər gözləyir (`snapOnly`, `dbReady`, `endSnap`). Çıxışda snap silinir. Test: saxta Firebase ilə açılış 2,9 s → 0,05 s.
 - `sw.js`: öz fayllar üçün şəbəkə gözləmə müddəti 1,5 s (əvvəl 3 s).
+
+## Xəta və düzəliş (2026-11-27)
+- 2026-11-12 – 2026-11-27: `openBankEdit`-də manat kartı üçün `x.cur === cur` (undefined vs null) səhv idi; ad/balans saxlananda `opening` sıfırdan yazılır, əməliyyatlar iki dəfə sayılırdı. Düzəldildi (`(x.cur || null) === cur`). Köhnə səhv dəyərləri bərpa etmək mümkün deyil (tarixçə yoxdur).
+- Zəngdə bir dəfəlik "Bank kartı balansını yoxlayın" bildirişi (`balfix`, `budcem.balfixSeen`): yalnız manat bank kartında opening≠0, adı dəyişmiş və ya əlavə kartı olanlara; basanda Bank kartları açılır.
+- Qayda: balansa toxunan hər dəyişiklikdən sonra köhnə və yeni build-i eyni məlumatla müqayisə edin (kart adı dəyişmək, mövcud balans yazmaq, əməliyyat əlavə etmək) — scratchpad `rename.js` kimi.
