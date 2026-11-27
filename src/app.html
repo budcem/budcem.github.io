@@ -1375,10 +1375,10 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
           return `<button class="row" data-card="${esc(c.id)}">
             ${badge(c.name)}
             <span class="t"><div>${esc(c.name)}</div>
-              <div class="sub">${c.limit > 0 ? `Limit ${money(c.limit)} · Qalıq ${money(free)}` : "Limit yazılmayıb"}</div>
+              <div class="sub">${c.limit > 0 ? `Limit ${money(c.limit)} · Qalıq ${money(free)}` : "Limit yazılmayıb · Balans"}</div>
               ${c.limit > 0 ? `<div class="track"><i style="width:${Math.min(100, Math.max(0, debt / c.limit * 100)).toFixed(1)}%"></i></div>` : ""}
             </span>
-            <span class="amt num ${debt > 0 ? "bal-neg" : ""}">${money(debt)}</span>
+            ${c.limit > 0 ? `<span class="amt num ${debt > 0 ? "bal-neg" : ""}">${money(debt)}</span>` : `<span class="amt num ${-debt < 0 ? "bal-neg" : ""}">${money(-debt)}</span>`}
           </button>`;
         }).join("")}</div>
         <button class="secondary" data-newcard>+ Yeni kart</button>
@@ -1405,11 +1405,12 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
       </div>
       <div class="stack">
         <section class="card balance">
-          <p class="label">Xərclənən</p>
-          <div class="big num ${debt > 0 ? "neg" : ""}">${money(debt)}</div>
+          ${c.limit > 0 ? `<p class="label">Xərclənən</p>
+          <div class="big num ${debt > 0 ? "neg" : ""}">${money(debt)}</div>` : `<p class="label">Balans</p>
+          <div class="big num ${-debt < 0 ? "neg" : ""}">${money(-debt)}</div>`}
           <div class="split">
             <div><small>Limit</small><b class="num">${c.limit > 0 ? money(c.limit) : "—"}</b></div>
-            <div class="in"><small>Qalıq</small><b class="num">${c.limit > 0 ? money(c.limit - debt) : "—"}</b></div>
+            <div class="in"><small>Qalıq</small><b class="num">${money(c.limit - debt)}</b></div>
           </div>
           <div class="split" style="margin-top:10px">
             <div class="out"><small>${MONTHS[m]}: kartla xərc</small><b class="num">${money(sum(list.filter(isCardExp)))}</b></div>
@@ -2165,8 +2166,9 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
             const bank = bankList().filter(b => !b.cur).reduce((t, b) => t + accBalance(b.id, end), 0);
             const cash = accBalance("cash", end);
             // Taksit kartları: limiti yazılan kartların qalığı (limit − borc); limit yoxdursa borc göstərilir
-            const lim = state.cards.filter(c => c.limit > 0);
-            const cardLeft = lim.reduce((a, c) => a + c.limit - cardDebt(c.id), 0);
+            // Limitsiz kartda qalıq = −borc (karta mədaxil müsbət balans kimi görünür)
+            const lim = state.cards;
+            const cardLeft = lim.reduce((a, c) => a + (c.limit || 0) - cardDebt(c.id), 0);
             const debt = totalCardDebt();
             const fxB = fxSums(bankList()), fxC = fxSums(cashFxList());
             return `<button class="acc" data-openbank><small>Bank kartları</small><b class="num ${bank < 0 ? "neg" : ""}">${shownMoney(bank)}</b>${fxB ? `<span class="fx num">${fxB}</span>` : ""}</button>
@@ -2395,9 +2397,10 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
       const after = cardId ? debt[cardId] : bal[accId];
       // Taksit kartında limit varsa qalıq (limit − borc) göstərilir, yoxdursa borc
       const lim = cardId ? (cardById(cardId)?.limit || 0) : 0;
-      steps[r.id] = cardId && lim > 0
-        ? { name: `${cardById(cardId)?.name || "Taksit kartı"} qalığı`, before: lim - before, after: lim - after, cur: null }
-        : { name: cardId ? `${cardById(cardId)?.name || "Taksit kartı"} borcu` : accName(accId), before, after, cur: cardId ? null : accCur(accId) };
+      // Limitsiz kartda balans (−borc) göstərilir: karta mədaxil balansı artırır
+      steps[r.id] = cardId
+        ? { name: `${cardById(cardId)?.name || "Taksit kartı"} ${lim > 0 ? "qalığı" : "balansı"}`, before: lim - before, after: lim - after, cur: null }
+        : { name: accName(accId), before, after, cur: accCur(accId) };
     }
     return balSteps = steps;
   }
