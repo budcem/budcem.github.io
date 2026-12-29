@@ -68,5 +68,5 @@ Dəyişiklikdən sonra Playwright ilə iPhone ölçüsündə (390px) açıb əsa
 - Qayda: balansa toxunan hər dəyişiklikdən sonra köhnə və yeni build-i eyni məlumatla müqayisə edin (kart adı dəyişmək, mövcud balans yazmaq, əməliyyat əlavə etmək) — scratchpad `rename.js` kimi.
 
 ## Yeni il teması (2026-12-29)
-- Hər il 20 dekabr – 14 yanvar bütün istifadəçilərdə avtomatik açılır (istifadəçi istəyi): yağan qar (`.ny-snow`, 22 ədəd, toxunuşa mane olmur, pəncərələrin altında qalır), Xülasədə "🎄 Yeni iliniz mübarək! <il>" yazısı, Büdcəm kartının üstündə rəngli işıqlar, + düyməsində qar papağı (`html.ny`). `nySeason`, `nyOn`, `applyNY`.
+- Hər il 20 dekabr – 10 yanvar bütün istifadəçilərdə avtomatik açılır (istifadəçi istəyi): yağan qar (`.ny-snow`, 22 ədəd, toxunuşa mane olmur, pəncərələrin altında qalır), Xülasədə "🎄 Yeni iliniz mübarək! <il>" yazısı, Büdcəm kartının üstündə rəngli işıqlar, + düyməsində qar papağı (`html.ny`). `nySeason`, `nyOn`, `applyNY`.
 - Söndürmək üçün açar YOXDUR (istifadəçi istəyi, 2026-12-29). Azaldılmış hərəkət ayarında qar göstərilmir. Məlumata və balanslara toxunmur.

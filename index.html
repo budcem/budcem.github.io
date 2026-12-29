@@ -494,7 +494,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
 .acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .acct b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .acct button { flex: none; width: auto; padding: 9px 16px; }
-/* Yeni il teması (20 dekabr – 14 yanvar, hamıda; söndürmək olmur) */
+/* Yeni il teması (20 dekabr – 10 yanvar, hamıda; söndürmək olmur) */
 .ny-snow { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
 .ny-snow i { position: absolute; top: -16px; font-style: normal; color: #8fc3e6; opacity: .8; animation: nyfall linear infinite; will-change: transform; }
 :root[data-mode="dark"] .ny-snow i { color: #fff; opacity: .7; }
@@ -654,8 +654,8 @@ html.ny .fab::before { content: ""; position: absolute; top: -5px; left: 4px; ri
   // Bütün istifadəçilərə bir dəfəlik yenilik bildirişi (Xülasənin yuxarısında). Yeni xəbər üçün id-ni dəyişin.
   const NEWS = { id: "currency-acc-2026-11-12", title: "Valyuta balansı", text: "İndi dollar və avro balansınızı ayrıca izləyə bilərsiniz: Nağd düyməsinə basıb dollar və ya avro nağdı əlavə edin, Bank kartları bölməsində isə valyutası $ və ya € olan kart açın. Köçürmə ilə manatdan dollara və avroya keçirmək olar. Xülasədə Bank kartları və Taksit kartları düymələrinə basaraq bir neçə kart əlavə edə bilərsiniz." };
   const NEWS_KEY = "budcem.newsSeen";
-  // Yeni il teması: hər il 20 dekabr – 14 yanvar bütün istifadəçilərdə avtomatik açılır
-  function nySeason(d = new Date()) { const m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 20) || (m === 0 && day <= 14); }
+  // Yeni il teması: hər il 20 dekabr – 10 yanvar bütün istifadəçilərdə avtomatik açılır
+  function nySeason(d = new Date()) { const m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 20) || (m === 0 && day <= 10); }
   function nyYear(d = new Date()) { return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); }
   function nyOn() { return nySeason(); } // söndürmək olmur (istifadəçi istəyi)
   function applyNY() {
