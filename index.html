@@ -494,7 +494,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
 .acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .acct b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .acct button { flex: none; width: auto; padding: 9px 16px; }
-/* Yeni il teması (20 dekabr – 14 yanvar, hamıda; menyudan söndürmək olar) */
+/* Yeni il teması (20 dekabr – 14 yanvar, hamıda; söndürmək olmur) */
 .ny-snow { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
 .ny-snow i { position: absolute; top: -16px; font-style: normal; color: #8fc3e6; opacity: .8; animation: nyfall linear infinite; will-change: transform; }
 :root[data-mode="dark"] .ny-snow i { color: #fff; opacity: .7; }
@@ -505,7 +505,6 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
 @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) .ny-greet { color: #fbbf24; } }
 html.ny .card.balance { position: relative; padding-top: 22px; background-image: radial-gradient(circle at 9px 6px, #e5372b 3.5px, transparent 4.5px), radial-gradient(circle at 27px 6px, #f5b301 3.5px, transparent 4.5px), radial-gradient(circle at 45px 6px, #16a34a 3.5px, transparent 4.5px), linear-gradient(var(--line), var(--line)); background-size: 54px 14px, 54px 14px, 54px 14px, 100% 1px; background-repeat: repeat-x; background-position: 0 2px, 0 2px, 0 2px, 0 8px; }
 html.ny .fab::before { content: ""; position: absolute; top: -5px; left: 4px; right: 4px; height: 12px; border-radius: 10px 10px 8px 8px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
-#nyBtn[aria-checked="true"] .dr-switch { background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .ny-snow { display: none; } }
 </style>
 
@@ -656,10 +655,9 @@ html.ny .fab::before { content: ""; position: absolute; top: -5px; left: 4px; ri
   const NEWS = { id: "currency-acc-2026-11-12", title: "Valyuta balansı", text: "İndi dollar və avro balansınızı ayrıca izləyə bilərsiniz: Nağd düyməsinə basıb dollar və ya avro nağdı əlavə edin, Bank kartları bölməsində isə valyutası $ və ya € olan kart açın. Köçürmə ilə manatdan dollara və avroya keçirmək olar. Xülasədə Bank kartları və Taksit kartları düymələrinə basaraq bir neçə kart əlavə edə bilərsiniz." };
   const NEWS_KEY = "budcem.newsSeen";
   // Yeni il teması: hər il 20 dekabr – 14 yanvar bütün istifadəçilərdə avtomatik açılır
-  const NY_KEY = "budcem.nyOff";
   function nySeason(d = new Date()) { const m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 20) || (m === 0 && day <= 14); }
   function nyYear(d = new Date()) { return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); }
-  function nyOn() { if (!nySeason()) return false; try { return localStorage.getItem(NY_KEY) !== "1"; } catch (e) { return true; } }
+  function nyOn() { return nySeason(); } // söndürmək olmur (istifadəçi istəyi)
   function applyNY() {
     const on = nyOn();
     document.documentElement.classList.toggle("ny", on);
@@ -2725,7 +2723,6 @@ html.ny .fab::before { content: ""; position: absolute; top: -5px; left: 4px; ri
           <button data-backup><span>Nüsxəni yüklə</span><span class="chev">›</span></button>
           ${store.mode === "local" || store.cloud ? `<button data-restore><span>Nüsxədən bərpa et</span><span class="chev">›</span></button>` : ""}
           <button id="themeBtn" role="switch" aria-checked="${dark}"><span>Tünd rejim</span><span class="dr-switch"></span></button>
-          ${nySeason() ? `<button id="nyBtn" role="switch" aria-checked="${nyOn()}"><span>Yeni il teması</span><span class="dr-switch"></span></button>` : ""}
           <button id="shakeBtn"><span>${esc(shakeLabel())}</span><span class="chev">›</span></button>
           ${store.cloud && store.user ? `<button data-feedback><span>Bizə müraciət edin</span>${unreadReplies ? `<span class="bell-pill">${BELL_SVG}${unreadReplies}</span>` : `<span class="chev">›</span>`}</button>` : ""}
         </div>
@@ -2775,7 +2772,6 @@ html.ny .fab::before { content: ""; position: absolute; top: -5px; left: 4px; ri
     else if (b.id === "shakeBtn") { await setShake(!shakeOn); refreshDrawer(); }
     else if (b.hasAttribute("data-feedback")) openFeedback();
     else if (b.id === "themeBtn") window.toggleMode();
-    else if (b.id === "nyBtn") { try { if (nyOn()) localStorage.setItem(NY_KEY, "1"); else localStorage.removeItem(NY_KEY); } catch (e) {} applyNY(); refreshDrawer(); render(); }
     else if (b.hasAttribute("data-photo")) $("#photoFile")?.click();
     else if (b.hasAttribute("data-delphoto")) { const { photo, ...rest } = state.profile; state.profile = rest; store.saveMeta(); openSettings(); paintAvatar(); }
     else if (b.hasAttribute("data-newcode")) { closeSheet(); store.newCode(); }

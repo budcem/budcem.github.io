@@ -69,4 +69,4 @@ Dəyişiklikdən sonra Playwright ilə iPhone ölçüsündə (390px) açıb əsa
 
 ## Yeni il teması (2026-12-29)
 - Hər il 20 dekabr – 14 yanvar bütün istifadəçilərdə avtomatik açılır (istifadəçi istəyi): yağan qar (`.ny-snow`, 22 ədəd, toxunuşa mane olmur, pəncərələrin altında qalır), Xülasədə "🎄 Yeni iliniz mübarək! <il>" yazısı, Büdcəm kartının üstündə rəngli işıqlar, + düyməsində qar papağı (`html.ny`). `nySeason`, `nyOn`, `applyNY`.
-- Sol menyuda yalnız mövsümdə "Yeni il teması" açarı var; söndürən istifadəçidə `budcem.nyOff` yadda qalır. Azaldılmış hərəkət ayarında qar göstərilmir. Məlumata və balanslara toxunmur.
+- Söndürmək üçün açar YOXDUR (istifadəçi istəyi, 2026-12-29). Azaldılmış hərəkət ayarında qar göstərilmir. Məlumata və balanslara toxunmur.
