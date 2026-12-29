@@ -66,3 +66,7 @@ Dəyişiklikdən sonra Playwright ilə iPhone ölçüsündə (390px) açıb əsa
 - 2026-11-12 – 2026-11-27: `openBankEdit`-də manat kartı üçün `x.cur === cur` (undefined vs null) səhv idi; ad/balans saxlananda `opening` sıfırdan yazılır, əməliyyatlar iki dəfə sayılırdı. Düzəldildi (`(x.cur || null) === cur`). Köhnə səhv dəyərləri bərpa etmək mümkün deyil (tarixçə yoxdur).
 - Zəngdə bir dəfəlik "Bank kartı balansını yoxlayın" bildirişi (`balfix`, `budcem.balfixSeen`): yalnız manat bank kartında opening≠0, adı dəyişmiş və ya əlavə kartı olanlara; basanda Bank kartları açılır.
 - Qayda: balansa toxunan hər dəyişiklikdən sonra köhnə və yeni build-i eyni məlumatla müqayisə edin (kart adı dəyişmək, mövcud balans yazmaq, əməliyyat əlavə etmək) — scratchpad `rename.js` kimi.
+
+## Yeni il teması (2026-12-29)
+- Hər il 20 dekabr – 14 yanvar bütün istifadəçilərdə avtomatik açılır (istifadəçi istəyi): yağan qar (`.ny-snow`, 22 ədəd, toxunuşa mane olmur, pəncərələrin altında qalır), Xülasədə "🎄 Yeni iliniz mübarək! <il>" yazısı, Büdcəm kartının üstündə rəngli işıqlar, + düyməsində qar papağı (`html.ny`). `nySeason`, `nyOn`, `applyNY`.
+- Sol menyuda yalnız mövsümdə "Yeni il teması" açarı var; söndürən istifadəçidə `budcem.nyOff` yadda qalır. Azaldılmış hərəkət ayarında qar göstərilmir. Məlumata və balanslara toxunmur.

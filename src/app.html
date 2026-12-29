@@ -472,6 +472,19 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
 .acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .acct b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .acct button { flex: none; width: auto; padding: 9px 16px; }
+/* Yeni il teması (20 dekabr – 14 yanvar, hamıda; menyudan söndürmək olar) */
+.ny-snow { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
+.ny-snow i { position: absolute; top: -16px; font-style: normal; color: #8fc3e6; opacity: .8; animation: nyfall linear infinite; will-change: transform; }
+:root[data-mode="dark"] .ny-snow i { color: #fff; opacity: .7; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) .ny-snow i { color: #fff; opacity: .7; } }
+@keyframes nyfall { to { transform: translate3d(var(--dx, 20px), 110vh, 0) rotate(300deg); } }
+.ny-greet { margin: 0 0 -4px; text-align: center; font-weight: 700; font-size: 15px; color: #c2410c; }
+:root[data-mode="dark"] .ny-greet { color: #fbbf24; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) .ny-greet { color: #fbbf24; } }
+html.ny .card.balance { position: relative; padding-top: 22px; background-image: radial-gradient(circle at 9px 6px, #e5372b 3.5px, transparent 4.5px), radial-gradient(circle at 27px 6px, #f5b301 3.5px, transparent 4.5px), radial-gradient(circle at 45px 6px, #16a34a 3.5px, transparent 4.5px), linear-gradient(var(--line), var(--line)); background-size: 54px 14px, 54px 14px, 54px 14px, 100% 1px; background-repeat: repeat-x; background-position: 0 2px, 0 2px, 0 2px, 0 8px; }
+html.ny .fab::before { content: ""; position: absolute; top: -5px; left: 4px; right: 4px; height: 12px; border-radius: 10px 10px 8px 8px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+#nyBtn[aria-checked="true"] .dr-switch { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .ny-snow { display: none; } }
 </style>
 
 <div class="wrap">
@@ -620,6 +633,25 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
   // Bütün istifadəçilərə bir dəfəlik yenilik bildirişi (Xülasənin yuxarısında). Yeni xəbər üçün id-ni dəyişin.
   const NEWS = { id: "currency-acc-2026-11-12", title: "Valyuta balansı", text: "İndi dollar və avro balansınızı ayrıca izləyə bilərsiniz: Nağd düyməsinə basıb dollar və ya avro nağdı əlavə edin, Bank kartları bölməsində isə valyutası $ və ya € olan kart açın. Köçürmə ilə manatdan dollara və avroya keçirmək olar. Xülasədə Bank kartları və Taksit kartları düymələrinə basaraq bir neçə kart əlavə edə bilərsiniz." };
   const NEWS_KEY = "budcem.newsSeen";
+  // Yeni il teması: hər il 20 dekabr – 14 yanvar bütün istifadəçilərdə avtomatik açılır
+  const NY_KEY = "budcem.nyOff";
+  function nySeason(d = new Date()) { const m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 20) || (m === 0 && day <= 14); }
+  function nyYear(d = new Date()) { return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); }
+  function nyOn() { if (!nySeason()) return false; try { return localStorage.getItem(NY_KEY) !== "1"; } catch (e) { return true; } }
+  function applyNY() {
+    const on = nyOn();
+    document.documentElement.classList.toggle("ny", on);
+    let el = document.querySelector(".ny-snow");
+    if (!on) { el?.remove(); return; }
+    if (el) return;
+    el = document.createElement("div"); el.className = "ny-snow"; el.setAttribute("aria-hidden", "true");
+    let h = "";
+    for (let i = 0; i < 22; i++) {
+      const size = 8 + Math.random() * 10, dur = 9 + Math.random() * 10;
+      h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${size.toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s;--dx:${(Math.random() * 60 - 30).toFixed(0)}px">❄</i>`;
+    }
+    el.innerHTML = h; document.body.appendChild(el);
+  }
   const BALFIX_KEY = "budcem.balfixSeen";
   function newsCard() {
     if (!store.cloud || !store.user) return "";
@@ -1404,7 +1436,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
         <button class="link save" data-editcard>Düzəlt</button>
       </div>
       <div class="stack">
-        <section class="card balance">
+      <section class="card balance">
           ${c.limit > 0 ? `<p class="label">Xərclənən</p>
           <div class="big num ${debt > 0 ? "neg" : ""}">${money(debt)}</div>` : `<p class="label">Balans</p>
           <div class="big num ${-debt < 0 ? "neg" : ""}">${money(-debt)}</div>`}
@@ -2145,6 +2177,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
     const max = cats[0]?.[1] || 1;
 
     return `
+      ${nyOn() ? `<p class="ny-greet">🎄 Yeni iliniz mübarək! ${nyYear()}</p>` : ""}
       <section class="card balance">
         <p class="label">Büdcəm<button class="eye-btn" data-hidebal aria-pressed="${!!state.hideBal}" aria-label="${state.hideBal ? "Rəqəmləri göstər" : "Rəqəmləri gizlət"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${state.hideBal ? `<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/>` : `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>`}</svg></button><span class="curs bcur" role="group" aria-label="Büdcənin valyutası">${CURRENCIES.map(c => `<button data-budcur="${c.code}" aria-label="${c.code}" aria-pressed="${budCur() === c.code}">${c.label.split(" ")[0]}</button>`).join("")}</span></p>
         ${(() => {
@@ -2670,6 +2703,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
           <button data-backup><span>Nüsxəni yüklə</span><span class="chev">›</span></button>
           ${store.mode === "local" || store.cloud ? `<button data-restore><span>Nüsxədən bərpa et</span><span class="chev">›</span></button>` : ""}
           <button id="themeBtn" role="switch" aria-checked="${dark}"><span>Tünd rejim</span><span class="dr-switch"></span></button>
+          ${nySeason() ? `<button id="nyBtn" role="switch" aria-checked="${nyOn()}"><span>Yeni il teması</span><span class="dr-switch"></span></button>` : ""}
           <button id="shakeBtn"><span>${esc(shakeLabel())}</span><span class="chev">›</span></button>
           ${store.cloud && store.user ? `<button data-feedback><span>Bizə müraciət edin</span>${unreadReplies ? `<span class="bell-pill">${BELL_SVG}${unreadReplies}</span>` : `<span class="chev">›</span>`}</button>` : ""}
         </div>
@@ -2719,6 +2753,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
     else if (b.id === "shakeBtn") { await setShake(!shakeOn); refreshDrawer(); }
     else if (b.hasAttribute("data-feedback")) openFeedback();
     else if (b.id === "themeBtn") window.toggleMode();
+    else if (b.id === "nyBtn") { try { if (nyOn()) localStorage.setItem(NY_KEY, "1"); else localStorage.removeItem(NY_KEY); } catch (e) {} applyNY(); refreshDrawer(); render(); }
     else if (b.hasAttribute("data-photo")) $("#photoFile")?.click();
     else if (b.hasAttribute("data-delphoto")) { const { photo, ...rest } = state.profile; state.profile = rest; store.saveMeta(); openSettings(); paintAvatar(); }
     else if (b.hasAttribute("data-newcode")) { closeSheet(); store.newCode(); }
@@ -3411,6 +3446,7 @@ button.acc { border: 0; text-align: left; font: inherit; color: inherit; cursor:
     $("#themeBtn")?.setAttribute("aria-checked", String(isDark()));
   }
   applyMode();
+  applyNY();
   sysDark?.addEventListener?.("change", applyMode);
   $("#settingsBtn").addEventListener("click", openDrawer);
   $("#noteBtn").addEventListener("click", openNotes);
